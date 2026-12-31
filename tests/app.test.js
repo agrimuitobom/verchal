@@ -78,6 +78,15 @@ const T = {
     await p.click('#t-set'); await p.click('#clrst'); await p.click('#t-plan'); await p.click('#smp'); assert.equal(await p.evaluate(() => Math.round(R.profit)), 25626);
     await done(p);
   },
+  async 都市の選択() {
+    const p = await open(); await p.click('#t-set');
+    const r = await p.evaluate(() => { const o = Object.keys(CITY).map(n => { const c = fixCl({ n, ...CITY[n] }); setCl(c); return [n, !!c && K.every(k => wins(k).every(b => b[0] <= b[1])), run({ ...sample(), wx: { type: 'norm', seed: 7 } }).profit] }); setCl(null); return o });
+    assert(r.length >= 40); for (const [n, ok, v] of r) assert(ok && Number.isFinite(v), n);
+    await p.selectOption('#cty', '札幌'); assert.match(await p.textContent('#sub'), /札幌/); assert.match(await p.textContent('#cls'), /札幌/);
+    await p.reload(); assert.equal(await p.inputValue('#cty'), '札幌');
+    await p.click('#tmk'); const s = await open({ hash: (await p.inputValue('#tl')).split('/app/')[1], keep: 1 }); await s.click('#d-start'); assert.equal(await s.evaluate(() => CL.n), '札幌'); await done(s);
+    await p.selectOption('#cty', ''); assert.equal(await p.evaluate(() => CL === BASE), true); await done(p);
+  },
   async レポート() {
     const p = await open(); await p.evaluate(() => window.print = () => window.printed = 1);
     await p.click('#t-res'); await p.click('#prt'); await p.waitForFunction(() => window.printed);
