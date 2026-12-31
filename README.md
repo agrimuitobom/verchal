@@ -14,6 +14,7 @@
 | `about.html` | 先生・保護者向けの案内 |
 | `sw.js` / `manifest.webmanifest` | オフライン利用とホーム画面への追加 |
 | `tools/pass.mjs` | 先生パスの発行 |
+| `tools/fetch-climate.py` | 主要都市の平年値を気象庁から取り直す |
 | `tests/app.test.js` | 自動テスト |
 
 ## 先生パスの販売を始める
