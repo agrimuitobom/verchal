@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>先生・保護者の方へ｜バーチャル圃場</title>
+<meta name="description" content="バーチャル圃場を授業で使うための案内。課題リンクの配り方、3時間の授業例、データの扱い、モデルの限界。">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Maru+Gothic:wght@900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17201a);--ink:light-dark(#1e2a20,#edf3ea);--sub:light-dark(#56645a,#a9b8ab);--line:light-dark(#d5ddd2,#35443a);--leaf:light-dark(#2c6e2f,#8fd07c);--on:light-dark(#fff,#10200f)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 "BIZ UDPGothic","Hiragino Sans","Yu Gothic",Meiryo,sans-serif}
+main{max-width:760px;margin:auto;padding:36px 20px 80px}h1,h2{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;line-height:1.35}h1{font-size:clamp(28px,6vw,42px);margin:0 0 12px}h2{font-size:24px;margin:52px 0 10px}h3{margin:22px 0 2px;font-size:18px}p{margin:8px 0}
+img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);margin:18px 0 4px}.go{display:inline-block;background:var(--leaf);color:var(--on);font-weight:700;text-decoration:none;border-radius:10px;padding:12px 24px;margin:12px 0}a{color:var(--leaf)}
+table{border-collapse:collapse;width:100%;font-size:16px}th,td{border-top:1px solid var(--line);padding:10px 8px 10px 0;text-align:left;vertical-align:top}th{white-space:nowrap}li{margin:4px 0}small{color:var(--sub)}
+</style></head><body><main>
+<h1>1年の野菜づくりを、<br>授業の中で何度でも。</h1>
+<p>実習の畑で試せる計画は、1年に1回です。バーチャル圃場では、2m×10mの畑に10種類の野菜を植え、1年を早送りして収量・売上・病害虫の結果を確かめられます。</p>
+<a class="go" href="./">畑を開く</a>
+<img src="assets/shot-field.png" width="1366" height="768" alt="畑の絵と作付け計画の画面">
+<h2>授業での使い方</h2>
+<h3>1. 課題リンクを配る</h3><p>「先生」タブで課題の名前、経費や作業時間の上限、はじめの畑を決めて、リンクをコピーします。開いた生徒の画面は、天気も値段も同じ条件にそろいます。生徒の登録はいりません。</p>
+<h3>2. 班で計画を立てて、理由を書く</h3><p>作物の順番、植え付け日、株間、肥料、病害虫への手当てを選びます。結果画面の「何が足を引っぱった？」で、利益が減った原因を確かめて直せます。</p>
+<h3>3. 提出コードを集めて比べる</h3><p>各班のコードを「競う」にまとめて貼り付けると、順位表ができます。理由も一緒に読めて、CSVで保存できます。生徒は計画と結果を1つのレポートに印刷できます。</p>
+<h2>3時間の授業例（50分×3回）</h2>
+<table><tbody>
+<tr><th>1時間目</th><td>見本の計画を再生し、止まったところで葉を見て病害虫を見分ける。気づいた異変と、出たときの天気をノートに書く。</td></tr>
+<tr><th>2時間目</th><td>課題リンクを開き、班で計画を立てる。「管理」「結果」を見ながら直し、選んだ理由を3つ書いて提出コードを出す。</td></tr>
+<tr><th>3時間目</th><td>順位表を映して、上位の計画の理由を読む。「いちばん悪い年」に切りかえて順位がどう変わるかを話し合い、レポートの「ふりかえり」を書く。</td></tr>
+</tbody></table>
+<h2>入力したデータの扱い</h2>
+<ul><li>計画、班の名前、理由は、使っている端末のブラウザの中だけに保存します。運営者のサーバーには送りません。</li><li>課題リンクと提出コードには、入力した内容がそのまま入ります。生徒の氏名など、個人が分かる情報は書かないでください。</li><li>広告やアクセス解析は入れていません。</li><li>ページの配信にGitHub Pages、文字の表示にGoogle Fontsを使っています。開いたときに、IPアドレスなどの通信情報がそれぞれの会社に伝わります。</li><li>一度開いた端末では、通信がなくても使えます。</li></ul>
+<h2>知っておいてほしい限界</h2>
+<ul><li>学習用の簡単なモデルです。実際の収量や収入を保証するものではありません。</li><li>最初の気候は愛媛県西条市の平年値です。「先生」タブで地元の平年値に入れかえられます。植え付けの目安は気温からの推定なので、地元の栽培暦とあわせて使ってください。</li><li>春まきの秋野菜で起きる「とう立ち」や、雪の影響は計算していません。</li><li>薬剤の効き目や費用は仮の値です。実際の農薬は、作物ごとの登録とラベルを必ず確認してください。</li></ul>
+<h2>問い合わせ</h2><p>不具合や要望は<a href="https://github.com/agrimuitobom/verchal/issues">GitHubの受付ページ</a>にお寄せください。内容は公開されるので、学校名や氏名などは書かないでください。</p>
+</main></body></html>
