@@ -1,5 +1,8 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><title>バーチャル圃場</title>
+<html lang="ja"><head><meta charset="utf-8"><title>バーチャル圃場｜作付け計画と病害虫を学ぶ栽培シミュレーター</title>
+<meta name="description" content="2m×10mの畑に10種類の野菜を植え、1年を早送りして収量・売上・病害虫を試せる栽培シミュレーター。先生が課題リンクを配り、班ごとの計画を集めて比べられます。">
+<meta property="og:type" content="website"><meta property="og:title" content="バーチャル圃場"><meta property="og:description" content="1年の野菜づくりを数分で試せる、農業の授業のための栽培シミュレーター"><meta property="og:image" content="https://agrimuitobom.github.io/verchal/assets/og.png"><meta property="og:url" content="https://agrimuitobom.github.io/verchal/"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2c6e2f"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon-192.png"><link rel="apple-touch-icon" href="assets/icon-180.png">
 <meta name="claude:search" content="2m×10mの畑に夏野菜と秋野菜を植え、1年を早送りして収量と売上を試す栽培経営シミュレーター。葉を虫めがねで見て病害虫を見分け、手当てを選び、班ごとの計画と理由を競う。農業高校の授業向けの学習用モデル。farm simulator, 作付け計画, virtual field.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Maru+Gothic:wght@700;900&display=swap">
@@ -42,9 +45,20 @@ button:disabled{opacity:.4;cursor:default}
 @media(max-width:899px){html,body{height:auto}#app{display:block;height:auto}#left{height:auto;display:block}#view{height:clamp(330px,48vh,440px)}#panel{height:auto;border:0;overflow:visible}#tabs{position:static}}
 @media(max-width:560px){#map button{letter-spacing:-.06em}#log{font-size:13px;max-width:200px}#sum{gap:2px 12px}#sum b{font-size:16px}#hud{padding:10px 12px}#cams button{padding:2px 9px;font-size:13px}#speed{display:none}#play{min-width:76px;padding:6px}}
 </style>
+<style>
+#tk{border-bottom:1px solid var(--line);background:var(--fill);padding:10px 16px;font-size:14px}#tk:empty{display:none}#tk b{overflow-wrap:anywhere}#tk .row{justify-content:space-between}
+#next{display:flex;gap:10px;align-items:center;background:var(--fill);border-radius:10px;padding:8px 8px 8px 12px;margin:10px 0;font-size:14px}#next span{flex:1}
+dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:22px;overflow-y:auto}dialog::backdrop{background:#0b160dbb}
+dialog h2{margin-bottom:8px}.steps{list-style:none;padding:0;margin:12px 0}.steps li{display:grid;grid-template-columns:32px 1fr;gap:8px;padding:9px 0;border-top:1px solid var(--line)}.steps li>b{color:var(--sub);font-size:18px;text-align:center}.steps li.done>b{color:var(--leaf)}
+.msg{white-space:pre-line;overflow-wrap:anywhere}#clt td,#clt th{padding:3px 2px;text-align:center}#clt td input{width:100%;padding:4px 2px!important;min-height:38px;font-size:14px}
+a{color:var(--leaf)}#help{font-size:14px;margin-left:auto}#cams #side~#help{display:none}
+#report{display:none}
+@media print{@page{size:A4;margin:12mm}:root{color-scheme:light!important}html,body{height:auto;background:#fff;color:#111;font-size:11pt}#app,dialog{display:none!important}
+#report{display:block}#report h1{font-size:18pt}#report h2{font-size:13pt;margin:14px 0 4px;border-bottom:1.5px solid #2c6e2f}#report img{display:block;max-width:100%;max-height:85mm;border-radius:4px}#report table{font-size:9.5pt}#report td,#report th{padding:3px 4px}#report .k{display:flex;gap:18px;margin:8px 0}#report .k b{display:block;font-size:15pt}#report .note{border:1px solid #999;min-height:24mm;padding:4px 6px;font-size:9pt;margin-top:6px}#report section,#report tr{break-inside:avoid}#report .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}#report p{overflow-wrap:anywhere;white-space:pre-line}}
+</style>
 <div id="app"><div id="left">
 <div id="view"><canvas id="gl" role="img" aria-label="畑の絵。区画をタップすると選び、もう一度タップすると近くで見られます"></canvas>
-<div id="hud"><div id="top"><div><h1>バーチャル圃場</h1><div style="font-size:14px">2m × 10m の畑</div><div id="log" aria-live="off"></div></div><div><div id="date"></div><div id="wx"></div></div></div>
+<div id="hud"><div id="top"><div><h1>バーチャル圃場</h1><div id="sub" style="font-size:14px"></div><div id="log" aria-live="off"></div></div><div><div id="date"></div><div id="wx"></div></div></div>
 </div></div>
 <div id="time"><div id="cams"></div><div class="row"><button id="play" class="go">再生</button><button id="speed">はやさ ×1</button><div id="sum"></div></div>
 <input id="day" type="range" min="0" max="364" aria-label="日付"><div id="marks" aria-hidden="true"></div><div class="months" id="months"></div></div>
@@ -76,15 +90,17 @@ dl{margin:8px 0}dt{font-weight:700;font-size:14px;color:var(--leaf);margin-top:1
 textarea{width:100%;font-size:16px;line-height:1.5}.f textarea,.f input[type=text]{grid-column:1/-1;margin-top:4px}#mc{margin-top:8px;font-size:13px}
 @media(max-width:560px){#tabs button{font-size:14px;padding:6px 0}.months{font-size:11px}#log{max-width:190px!important}#cams button{padding:4px 10px;font-size:14px}}
 </style>
-<div id="panel"><div id="tabs" role="tablist"></div>
+<div id="panel"><div id="tabs" role="tablist"></div><div id="tk"></div>
 <section class="pane" id="p-plan"><div class="row" style="justify-content:space-between"><h2>作付け計画</h2><button id="undo">元に戻す</button></div>
-<p class="s">最初に入っているのは見本の計画です。区画（1m × 2m）を選んで、自分の計画に変えてください。</p><div id="map"></div><div id="ed"></div></section>
+<div id="next"></div><p class="s">区画（1m × 2m）を選んで、作物・日付・株間を決めます。</p><div id="map"></div><div id="ed"></div></section>
 <section class="pane" id="p-care" hidden><h2>管理のしかた</h2><div id="care"></div></section>
 <section class="pane" id="p-look" hidden><div id="look"></div></section>
 <section class="pane" id="p-res" hidden><h2>1年の結果</h2><div id="res"></div></section>
 <section class="pane" id="p-cmp" hidden><h2>班で競う</h2><div id="cmp"></div></section>
-<section class="pane" id="p-set" hidden><h2>モデルの数値</h2><div id="set"></div></section>
+<section class="pane" id="p-set" hidden><h2>先生の準備</h2><div id="set"></div></section>
 </div></div>
+<dialog id="dlg" aria-labelledby="dt"></dialog><div id="report"></div>
+<script src="config.js"></script>
 <script>
 // ===== データ =====
 const $=i=>document.getElementById(i),clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t;
@@ -93,7 +109,7 @@ const ML=[31,28,31,30,31,30,31,31,30,31,30,31],DAYS=365; // 3/1〜翌2/28
 const md=d=>{let m=2;d=Math.round(d);while(d>=ML[m]){d-=ML[m];m=(m+1)%12}return[m+1,d+1]};
 const ds=d=>{const[a,b]=md(d);return a+'/'+b},di=(m,d)=>{let n=d-1;for(let i=2;i!=m-1;i=(i+1)%12)n+=ML[i];return n};
 // 西条アメダス平年値 1991-2020（1〜12月）
-const TX=[9.6,10.1,13.6,19,24,26.6,30.8,31.8,27.7,22.6,17.2,12],TA=[5.7,6,9.1,14,18.9,22.5,26.6,27.4,23.7,18.4,12.9,7.9],TN=[1.9,1.9,4.6,9.1,14.1,19.1,23.2,23.8,20.3,14.5,8.8,4],RN=[53.2,69.1,109.7,103.3,127,208.9,185.6,125.2,230.1,151.9,70.5,59.3],SN=[125,131.8,162.6,185.6,200.9,139.8,177.2,204.1,140.3,149.9,128.4,120.4];
+const BASE={n:'西条',ta:[5.7,6,9.1,14,18.9,22.5,26.6,27.4,23.7,18.4,12.9,7.9],tx:[9.6,10.1,13.6,19,24,26.6,30.8,31.8,27.7,22.6,17.2,12],tn:[1.9,1.9,4.6,9.1,14.1,19.1,23.2,23.8,20.3,14.5,8.8,4],rn:[53.2,69.1,109.7,103.3,127,208.9,185.6,125.2,230.1,151.9,70.5,59.3],sn:[125,131.8,162.6,185.6,200.9,139.8,177.2,204.1,140.3,149.9,128.4,120.4]};let CL=BASE;
 const trap=(T,[a,b,c,d])=>T<=a||T>=d?0:T<b?(T-a)/(b-a):T<=c?1:(d-T)/(d-c);
 const wetF=w=>clamp((w-.12)*2.6,0,1.3),dryF=w=>clamp(1.25-w*1.5,.15,1.15);
 // ===== 病害虫 =====  type: fun=カビ bac=細菌 ins=虫 mite=ダニ / r:広がる速さ w:被害の重さ
@@ -138,11 +154,22 @@ const MG={water:['水やり',{rain:'雨まかせ',week:'週2回',auto:'乾いた
 const WX={norm:'平年なみ',hot:'猛暑・少雨',cool:'冷夏・日照不足',storm:'多雨・台風'};
 const pl=(c,d,s,g)=>({c,d,s:s||C[c].sp,g:!!g}),cp=(c,n)=>Array.from({length:n},()=>c);
 const eo=q=>C[q.c].end==null?DAYS:Math.max(q.e??C[q.c].end,q.d+14);
-const sample=()=>({plots:[
+const sample=()=>local({plots:[
  ...cp(0,2).map(()=>({prev:'none',a:pl('potato',di(3,5)),b:pl('okra',di(6,18))})),{prev:'none',a:pl('tomato',di(4,20)),b:pl('broccoli',di(9,5))},{prev:'none',a:pl('tomato',di(4,20)),b:pl('cauli',di(9,5))},{prev:'nasu',a:pl('tomato',di(4,20),50,true),b:pl('potato',di(9,5))},
  {prev:'none',a:pl('eggplant',di(4,25)),b:pl('hakusai',di(9,10))},{prev:'none',a:pl('eggplant',di(4,25)),b:pl('hakusai',di(9,10))},{prev:'nasu',a:pl('eggplant',di(4,25)),b:pl('cabbage',di(9,5))},{prev:'none',a:pl('pepper',di(4,25)),b:pl('daikon',di(9,15))},{prev:'none',a:pl('pepper',di(4,25)),b:pl('daikon',di(9,15))}],
  mg:{water:'auto',fert:'std',top:'m1',pest:'week',net:'off',mulch:'on'},wx:{type:'norm',seed:7},acts:[],dx:{},name:'',why:['','','']});
 const PN=i=>'AB'[i/5|0]+(i%5+1);
+// ===== 地域 =====  ほかの土地では、西条の適期と「同じ気温になる日」（春）「冬までの残り積算温度が同じ日」（秋）へ日付をずらす
+const SPRING=di(7,15),LAST=di(11,15),day0=(a,d)=>mon(a,d);
+const left=(a,d)=>{let s=0;for(let i=d;i<DAYS;i++){const t=day0(a,i);if(i>di(9,1)&&t<7)break;s+=Math.max(0,t-4)}return s};
+const SH={};
+function shift(d){if(CL===BASE)return d;if(SH[d]!=null)return SH[d];let r=d;
+ if(d<SPRING){const t=day0(BASE.ta,d);for(r=0;r<SPRING&&day0(CL.ta,r)<t;r++);if(r==SPRING)r=d}
+ else{const g=left(BASE.ta,d);for(r=LAST;r>0&&left(CL.ta,r)<g;r--);}
+ return SH[d]=r}
+const wins=k=>[C[k].best,C[k].best2].filter(Boolean).map(b=>b.map(shift));
+// 見本の計画もその土地の時期に合わせる。秋作が間に合わない寒い土地では1作だけにする
+function local(p){if(CL===BASE)return p;p.plots.forEach(x=>{x.a.d=shift(x.a.d);if(x.b){x.b.d=shift(x.b.d);if(x.b.d<di(8,15)&&x.b.c!='okra'||x.b.d<x.a.d+90)x.b=null}});return p}
 // ===== 天候 =====
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const mon=(a,d)=>{const[m,q]=md(d),n=ML[m-1],x=(q-.5)/n-.5,j=x<0?(m+10)%12:m%12;return lerp(a[m-1],a[j],Math.abs(x))};
@@ -150,9 +177,9 @@ function weather({type,seed}){const r=rng(seed*7919+13),out=[];let e=0;const ty=
  const nT=type=='storm'?3:r()<.4?1:0;for(let i=0;i<nT;i++)ty.add(di(8,10)+Math.floor(r()*55));
  for(let d=0;d<DAYS;d++){const[m]=md(d),sm=m>=6&&m<=9;e=.72*e+(r()+r()+r()-1.5)*2.1;
   let dt=0,rk=1,sk=1;if(type=='hot'&&sm){dt=2.2;rk=.45;sk=1.15}if(type=='cool'&&m>=5&&m<=9){dt=-2.4;rk=1.2;sk=.7}if(type=='storm'&&sm){rk=1.5;sk=.88}
-  const wetP=.31*(rk>1?1.15:rk<1?.7:1),wet=r()<wetP,mm=ML[m-1];let rain=wet?-Math.log(1-r()*.98)*RN[m-1]/mm/.31*Math.min(rk,1.3):0;const typh=ty.has(d);if(typh)rain=70+r()*70;
-  const sun=clamp((SN[m-1]/mm)*sk*(wet?.35:1.3)*(0.8+r()*.4),0,12);const w=wet?-1:.6;
-  out.push({t:mon(TA,d)+e+dt,x:mon(TX,d)+e+dt+w,n:mon(TN,d)+e+dt-(wet?-.5:.4),rain,sun,typh})}
+  const wetP=.31*(rk>1?1.15:rk<1?.7:1),wet=r()<wetP,mm=ML[m-1];let rain=wet?-Math.log(1-r()*.98)*CL.rn[m-1]/mm/.31*Math.min(rk,1.3):0;const typh=ty.has(d);if(typh)rain=70+r()*70;
+  const sun=clamp((CL.sn[m-1]/mm)*sk*(wet?.35:1.3)*(0.8+r()*.4),0,12);const w=wet?-1:.6;
+  out.push({t:mon(CL.ta,d)+e+dt,x:mon(CL.tx,d)+e+dt+w,n:mon(CL.tn,d)+e+dt-(wet?-.5:.4),rain,sun,typh})}
  out.lv={};Object.keys(PE).forEach((k,i)=>{const q=rng(seed*131+i*977+5);out.lv[k]=.7+.6*q()});return out}
 // ===== 生育モデル（1区画=2㎡、1日ごと） =====
 const dens=(c,s)=>{const r=C[c].sp/s;return 2*r/(1+r*r)};
@@ -350,39 +377,77 @@ const SP=new Map;function sprite(k,S,e,v,gone){const pk=Object.entries(e.P||{}).
  const key=[k,S|0,t,v,Q(e.dev,14),Q(yl,7),top[1]>.1?top[0]:'',Q(top[1],5),Q(e.wilt,8),gone,fr,fl,Q(e.P?.budworm||0,3),Q(e.P?.roller||0,2),Q(e.P?.softrot||0,4),Q(e.H,4)].join();let s=SP.get(key);if(!s){if(SP.size>260)SP.delete(SP.keys().next().value);s=plant(k,S,{t:t/16,v,dev:e.dev,H:e.H,y:yl,wilt:gone?.7:e.wilt*.9,dead:gone,fx:top[0],fs:top[1]>.1?top[1]:0,fr,fl,rip:clamp((e.dev-1)*.5,0,.5),bud:e.P?.budworm||0,rol:(e.P?.roller||0)>.2,rot:e.P?.softrot||0});SP.set(key,s)}return s}
 
 // ===== 状態 =====
-let S={plan:sample(),day:di(7,12),sel:2,tab:'plan',saved:[],act:{},view:'all',side:0,auto:'new',rank:'now'},R,hist=[],playing=false,spd=1,pk=null;
+let S={plan:sample(),day:di(7,12),sel:2,tab:'plan',saved:[],act:{},view:'all',side:0,auto:'new',rank:'now',task:null,own:null,done:0,seen:0,draft:{}},R,hist=[],playing=false,spd=1,pk=null;
 const yen=n=>(n<0?'−':'')+Math.abs(Math.round(n)).toLocaleString('ja-JP')+'円',kg=n=>n.toFixed(1)+'kg',J=o=>JSON.parse(JSON.stringify(o));
-const save=()=>{try{localStorage.setItem('hojo1',JSON.stringify({...S,par}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('hojo1',JSON.stringify({...S,par,cl:CL===BASE?null:CL}))}catch(e){}};
 const txt=(s,n)=>typeof s=='string'?s.slice(0,n):'';
 function fix(p){try{const f=q=>q==null||!!(Object.hasOwn(C,q.c)&&q.d>=0&&q.d<DAYS&&q.s>=10&&q.s<=200&&(q.e==null||q.e>=0&&q.e<DAYS));p=J(p);p.mg.net??='off';
  if(!(p.plots.length==10&&p.plots.every(x=>['none','nasu','aoi','abura'].includes(x.prev)&&f(x.a)&&f(x.b))&&Object.keys(MG).every(k=>Object.hasOwn(MG[k][1],p.mg[k]))&&Object.hasOwn(WX,p.wx.type)&&Number.isFinite(p.wx.seed)))return null;
- p.acts=(Array.isArray(p.acts)?p.acts:[]).filter(a=>a&&a.i>=0&&a.i<10&&a.d>=0&&a.d<DAYS&&Object.hasOwn(PE,a.k)&&Object.hasOwn(ACT,a.a)).slice(0,600);const dx={};Object.keys(PE).forEach(k=>{if(p.dx?.[k]===0||p.dx?.[k]===1)dx[k]=p.dx[k]});p.dx=dx;p.name=txt(p.name,24);p.why=[0,1,2].map(i=>txt(p.why?.[i],400));return p}catch(e){return null}}
+ p.acts=(Array.isArray(p.acts)?p.acts:[]).filter(a=>a&&a.i>=0&&a.i<10&&a.d>=0&&a.d<DAYS&&Object.hasOwn(PE,a.k)&&Object.hasOwn(ACT,a.a)).slice(0,600);const dx={};Object.keys(PE).forEach(k=>{if(p.dx?.[k]===0||p.dx?.[k]===1)dx[k]=p.dx[k]});p.dx=dx;p.name=txt(p.name,24);p.task=txt(p.task,12);p.why=[0,1,2].map(i=>txt(p.why?.[i],400));return p}catch(e){return null}}
 // 以前の版の見本が端末に残っていたら、秋野菜つきの新しい見本に置きかえる
 const oldSample=p=>{const m=[[di(5,5),di(5,8)],[di(4,20),di(4,25)]];return m.some(([t,n])=>{const s=sample().plots;s.forEach((x,i)=>{if(i>1){x.b=null;x.a.d=x.a.c=='tomato'?t:n}});return JSON.stringify(s)==JSON.stringify(p.plots)})};
-function load(o){if(!o)return;if(o.par)K.forEach(k=>['y','price','seed'].forEach(q=>{const v=+o.par[k]?.[q];if(v>0)par[k][q]=v}));const p=fix(o.plan);if(p)S.plan=oldSample(p)?{...p,plots:sample().plots}:p;if(Array.isArray(o.saved))S.saved=o.saved.map(x=>({name:txt(x?.name,24),plan:fix(x?.plan)})).filter(x=>x.plan);if(o.day>=0&&o.day<DAYS)S.day=o.day|0;if(o.sel>=0&&o.sel<10)S.sel=o.sel|0;if(o.act)K.forEach(k=>{if(+o.act[k]>=0&&o.act[k]!==''&&o.act[k]!=null)S.act[k]=+o.act[k]});if(TAB[o.tab])S.tab=o.tab;if(['new','all','off'].includes(o.auto))S.auto=o.auto}
-const TAB={plan:'計画',care:'管理',look:'見回り',res:'結果',cmp:'競う',set:'数値'};
+function load(o){if(!o)return;setCl(fixCl(o.cl));setPar(o.par);S.task=fixTask(o.task);if(o.own)S.own={par:o.own.par,cl:fixCl(o.own.cl)};S.done=o.done&31;S.seen=o.seen?1:0;if(RK[o.rank])S.rank=o.rank;if(o.draft&&typeof o.draft=='object')S.draft=Object.fromEntries(Object.entries(o.draft).map(([k,v])=>[k,txt(v,400)]));const p=fix(o.plan);if(p)S.plan=oldSample(p)?{...p,plots:sample().plots}:p;if(Array.isArray(o.saved))S.saved=o.saved.map(x=>({name:txt(x?.name,24),plan:fix(x?.plan)})).filter(x=>x.plan);if(o.day>=0&&o.day<DAYS)S.day=o.day|0;if(o.sel>=0&&o.sel<10)S.sel=o.sel|0;if(o.act)K.forEach(k=>{if(+o.act[k]>=0&&o.act[k]!==''&&o.act[k]!=null)S.act[k]=+o.act[k]});if(TAB[o.tab])S.tab=o.tab;if(['new','all','off'].includes(o.auto))S.auto=o.auto}
+const TAB={plan:'計画',care:'管理',look:'見回り',res:'結果',cmp:'競う',set:'先生'};
 function change(f){hist.push(J(S.plan));if(hist.length>60)hist.shift();f(S.plan);upd()}
-function upd(){R=run(S.plan);save();panel();show()}
+function upd(){if(S.task)S.plan.wx=J(S.task.wx);S.plan.task=S.task?.id||'';R=run(S.plan);save();panel();show()}
+// ===== 地域・課題・先生パス =====
+const CLK=['rn','ta','tx','tn','sn'],CLN=['降水量<br>mm','平均<br>℃','最高<br>℃','最低<br>℃','日照<br>時間'];
+function fixCl(o){try{const c={n:txt(o.n,20).trim()||'地元'};for(const k of CLK){if(!Array.isArray(o[k])||o[k].length!=12)return null;c[k]=o[k].map(Number);const[a,b]=k=='rn'?[0,2000]:k=='sn'?[0,450]:[-30,45];if(!c[k].every(v=>Number.isFinite(v)&&v>=a&&v<=b))return null}
+ return c.ta.every((t,i)=>c.tn[i]<=t&&t<=c.tx[i])?c:null}catch(e){return null}}
+function setCl(c){CL=c||BASE;for(const k in WS)delete WS[k];for(const k in SH)delete SH[k]}
+function setPar(o){K.forEach(k=>['y','price','seed'].forEach(q=>{const v=+o?.[k]?.[q];par[k][q]=v>0&&v<1e6?v:C[k][q]}))}
+const lim=v=>v!=null&&v!==''&&+v>0&&+v<1e7?+v:null;
+function fixTask(o){try{if(!o||!Object.hasOwn(WX,o.wx.type)||!Number.isFinite(o.wx.seed))return null;
+ return{id:txt(o.id,12),t:txt(o.t,40)||'授業の課題',m:txt(o.m,400),wx:{type:o.wx.type,seed:o.wx.seed},par:o.par||null,cl:fixCl(o.cl),ct:lim(o.ct),hr:lim(o.hr),rk:Object.hasOwn(RK,o.rk)?o.rk:'now',st:['sample','empty','plan'].includes(o.st)?o.st:'sample',plan:o.plan?fix(o.plan):null}}catch(e){return null}}
+const b64=o=>{const b=new TextEncoder().encode(JSON.stringify(o));let s='';b.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},ub64=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),un64=t=>JSON.parse(new TextDecoder().decode(ub64(t)));
+const hash=t=>{let h=5381;for(const c of t)h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};
+const readTask=t=>{const m=String(t).match(/#k=([\w-]+)/);if(!m)return null;try{const o=fixTask(un64(m[1]));if(o)o.id=hash(m[1]);return o}catch(e){return null}};
+const parDiff=()=>K.some(k=>['y','price','seed'].some(q=>par[k][q]!=C[k][q]));
+function makeTask(){const d=S.draft,o={t:d.t||'',m:d.m||'',wx:S.plan.wx,rk:d.rk||'now',st:d.st||'sample'};if(lim(d.ct))o.ct=lim(d.ct);if(lim(d.hr))o.hr=lim(d.hr);if(parDiff())o.par=par;if(CL!==BASE)o.cl=CL;if(o.st=='plan')o.plan={...S.plan,acts:[],dx:{},name:'',why:['','',''],task:''};
+ return(/^http/.test(location.protocol)?location.href.replace(/[?#].*$/,''):'https://agrimuitobom.github.io/verchal/')+'#k='+b64(o)}
+function startTask(k){const same=JSON.stringify(S.plan.plots)==JSON.stringify(sample().plots);
+ if(!same||S.plan.acts.length)S.saved.push({name:(S.plan.name||'課題の前の計画').slice(0,24),plan:J(S.plan)});
+ S.own??={par:J(par),cl:CL===BASE?null:CL};S.task=k;setCl(k.cl);setPar(k.par);S.rank=k.rk;
+ const n=S.plan.name,p=k.st=='plan'&&k.plan?J(k.plan):sample();if(k.st=='empty')p.plots.forEach(x=>{x.a=x.b=null;x.prev='none'});p.name=n;S.plan=p;hist=[];S.tab='plan';S.day=k.st=='empty'?0:S.day;S.seen=1;pk=null;upd()}
+function endTask(){S.task=null;setCl(S.own?.cl);setPar(S.own?.par);S.own=null;hist=[];upd()}
+const terms=k=>[`天気 ${WX[k.wx.type]}（${esc(k.cl?.n||BASE.n)}・${k.wx.seed}番）`,k.ct&&`経費 ${yen(k.ct)}まで`,k.hr&&`作業 ${k.hr}時間まで`,`順位は「${RK[k.rk]}」で決める`].filter(Boolean);
+const over=r=>S.task?[S.task.ct&&r.ct>S.task.ct&&'経費',S.task.hr&&r.hrs>S.task.hr&&'作業時間'].filter(Boolean):[];
+function askTask(k){$('dlg').innerHTML=`<h2 id="dt">${esc(k.t)}</h2>${k.m?`<p class="msg">${esc(k.m)}</p>`:''}<ul>${terms(k).map(t=>`<li>${t}</li>`).join('')}</ul><p class="s">はじめると、いまの計画は「競う」の一覧に残り、課題用の畑に切りかわります。</p><div class="row" style="margin-top:14px"><button id="d-start" class="go">この課題をはじめる</button><button id="d-x">やめておく</button></div>`;$('dlg').onclick=e=>{const i=e.target.id;if(i=='d-start'){startTask(k);$('dlg').close()}else if(i=='d-x')$('dlg').close()};if(!$('dlg').open)$('dlg').showModal()}
+function hashTask(){if(!/^#k=/.test(location.hash))return false;const k=readTask(location.hash);history.replaceState(null,'',location.pathname+location.search);
+ if(!k){$('dlg').innerHTML='<h2 id="dt">課題を読み取れませんでした</h2><p>リンクが途中で切れているかもしれません。先生からのリンクを、もう一度最初から最後までコピーしてください。</p><button id="d-x" class="go">閉じる</button>';$('dlg').onclick=e=>{if(e.target.id=='d-x')$('dlg').close()};if(!$('dlg').open)$('dlg').showModal();return true}
+ if(S.task?.id!=k.id)askTask(k);return true}
+function pTask(){const k=S.task;$('tk').innerHTML=k?`<div class="row"><b>課題：${esc(k.t)}</b><span class="${over(R).length?'warn':'s'}">${[k.ct&&`経費 ${yen(R.ct)}／${yen(k.ct)}`,k.hr&&`作業 ${Math.round(R.hrs*10)/10}／${k.hr}時間`].filter(Boolean).join('　')}</span></div>${over(R).length?`<div class="warn">${over(R).join('と')}が上限をこえています。</div>`:''}<details style="margin:0"><summary style="min-height:32px">課題の内容</summary>${k.m?`<p class="msg">${esc(k.m)}</p>`:''}<p class="s">${terms(k).join('<br>')}</p><button id="tkend">課題を終える</button></details>`:''}
+// はじめての5ステップ
+let sp={};const samplePro=()=>{const k=JSON.stringify([S.plan.wx,par,CL.n,CL.ta,CL.rn]);if(sp.k!=k)sp={k,v:run({...sample(),wx:S.plan.wx},{},R.W,1).profit};return sp.v};
+const STEP=[['区画を選んで作物を変える','「計画」で、植える作物や日付を1つ変えてみます。',()=>JSON.stringify(S.plan.plots)!=JSON.stringify(sample().plots)],['「再生」で1年をすすめる','異変が見つかると自動で止まります。',()=>S.day>=DAYS-1],['葉を見て、病害虫を見分ける','葉の表とうら、虫めがねの中を見て名前を当てます。',()=>Object.keys(S.plan.dx).length>0],['手当てを選ぶ','手で取るか、薬を使うか。費用と効き目がちがいます。',()=>S.plan.acts.length>0],['見本より利益を1割ふやす','「結果」の「何が足を引っぱった？」がヒントです。',()=>JSON.stringify(S.plan.plots)!=JSON.stringify(sample().plots)&&R.profit>samplePro()*1.1]];
+function steps(){STEP.forEach(([, ,f],i)=>{if(!(S.done>>i&1)&&f())S.done|=1<<i});return S.done}
+function pNext(){const d=steps(),i=STEP.findIndex((_,i)=>!(d>>i&1));$('next').hidden=i<0||!!S.task;$('next').style.display=$('next').hidden?'none':'';if(i>=0)$('next').innerHTML=`<span><b>つぎにやること ${i+1}/5</b><br>${STEP[i][0]}</span><button id="steps">くわしく</button>`}
+function help(){const d=steps();S.seen=1;save();$('dlg').innerHTML=`<h2 id="dt">1年の野菜づくりを、数分で試そう</h2><p>2m×10mの畑に何を、いつ植えるか。計画を立てて1年を早送りすると、収量・売上・病害虫の結果が出ます。何度でもやり直せます。</p><ol class="steps">${STEP.map(([t,m],i)=>`<li class="${d>>i&1?'done':''}"><b>${d>>i&1?'✓':i+1}</b><span><b>${t}</b><br><small>${m}</small></span></li>`).join('')}</ol><div class="row"><button id="d-x" class="go">畑へ行く</button><a href="about.html" style="margin-left:auto">先生・保護者の方へ</a></div>`;$('dlg').onclick=e=>{if(e.target.id=='d-x')$('dlg').close()};if(!$('dlg').open)$('dlg').showModal()}
+// 先生パス：config.js で販売を有効にしたときだけ働く
+const SALE=window.HOJO_SALE||{},gated=!!(SALE.on&&SALE.key);let pass=null;const pro=()=>!gated||!!pass;
+async function checkPass(t){try{const[h,p,g]=t.trim().split('.');if(h!='HP1')return null;const key=await crypto.subtle.importKey('jwk',SALE.key,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);if(!await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,ub64(g),new TextEncoder().encode(p)))return null;const o=un64(p),end=new Date(o.x+'T23:59:59+09:00');return end>=new Date()?{n:txt(o.n,60),x:txt(o.x,10)}:{old:1}}catch(e){return null}}
+const passTxt=()=>{try{return localStorage.getItem('hojo-pass')||''}catch(e){return''}};
+const gate=(t,h)=>`<div class="box"><h3 style="margin-top:0">${t}</h3>${pro()?h:`<p class="s">この機能は先生パスで使えます。</p>${/^https:/.test(SALE.url||'')?`<a href="${esc(SALE.url)}" target="_blank" rel="noopener">先生パスについて${SALE.price?`（${esc(SALE.price)}）`:''}</a>`:''}`}</div>`;
 const known=k=>S.plan.dx[k]!=null,rec=()=>R.ps[S.sel].rec[S.day];
 const etx=e=>`${C[e.c].n}${!e.k?e.t:known(e.k)?PE[e.k].type=='soil'?`が${PE[e.k].n}でしおれてきた`:`に${PE[e.k].n}が出た`:'の様子がおかしい'}（${e.p.map(PN).join('・')}）`;
 const ill=(q)=>{if(!q||!q.o||q.dug)return[];const a=Object.entries(q.P).filter(x=>x[1]>.1).sort((a,b)=>b[1]-a[1]);if(q.wilt>.09&&q.o.rot>.2)a.unshift([SOIL[C[q.o.c].fam],q.wilt/q.o.rot]);return a};
 // ===== パネル =====
 function panel(){$('tabs').innerHTML=Object.keys(TAB).map(k=>`<button role="tab" id="t-${k}" aria-selected="${S.tab==k}">${TAB[k]}</button>`).join('');
- for(const k in TAB)$('p-'+k).hidden=S.tab!=k;$('undo').disabled=!hist.length;({plan:pPlan,care:pCare,look:pLook,res:pRes,cmp:pCmp,set:pSet})[S.tab]()}
+ for(const k in TAB)$('p-'+k).hidden=S.tab!=k;$('undo').disabled=!hist.length;pTask();pNext();({plan:pPlan,care:pCare,look:pLook,res:pRes,cmp:pCmp,set:pSet})[S.tab]()}
 const nm=k=>({potato:'じゃが<wbr>いも',broccoli:'ブロッ<wbr>コリー',cauli:'カリフ<wbr>ラワー'})[k]||C[k].n;
 function pMap(){const p=S.plan;$('map').innerHTML=[0,5].map(o=>`<i>${'AB'[o/5]}畝</i>`+[0,1,2,3,4].map(j=>{const i=o+j,q=p.plots[i];return`<button id="m-${i}" aria-pressed="${S.sel==i}" aria-label="区画${PN(i)}">${q.a?`<span class="ic">${icon(q.a.c)}</span>${nm(q.a.c)}`:'空き'}${q.b?`<span class="ic">↓${icon(q.b.c)}</span>${nm(q.b.c)}`:''}</button>`}).join('')).join('')}
-const inBest=(c,d)=>[c.best,c.best2].some(b=>b&&d>=b[0]&&d<=b[1]);
+const inBest=(k,d)=>wins(k).some(b=>d>=b[0]&&d<=b[1]);
 function slot(k,ttl){const q=S.plan.plots[S.sel][k];let h=`<div class="box"><h3 style="margin:0 0 8px">${ttl}</h3><div class="crops">${K.map(c=>`<button id="${k}-c-${c}" aria-pressed="${q?.c==c}">${icon(c)}<span>${nm(c)}</span></button>`).join('')}<button id="${k}-c-none" aria-pressed="${!q}">植えない</button></div>`;
- if(q){const c=C[q.c];h+=`<label class="f" for="${k}-d"><span>${q.c=='okra'||q.c=='daikon'?'種まき日':'植え付け日'}</span><output id="${k}-do">${ds(q.d)}</output><input type="range" id="${k}-d" min="0" max="${di(11,15)}" value="${q.d}"><small>目安 ${ds(c.best[0])}〜${ds(c.best[1])}${c.best2?`、秋作 ${ds(c.best2[0])}〜${ds(c.best2[1])}`:''}</small></label>
+ if(q){const c=C[q.c];h+=`<label class="f" for="${k}-d"><span>${q.c=='okra'||q.c=='daikon'?'種まき日':'植え付け日'}</span><output id="${k}-do">${ds(q.d)}</output><input type="range" id="${k}-d" min="0" max="${di(11,15)}" value="${q.d}"><small>目安 ${wins(q.c).map((b,i)=>(i?'秋作 ':'')+ds(b[0])+'〜'+ds(b[1])).join('、')}${CL===BASE?'':'（気温からの推定）'}</small></label>
  ${c.end==null?'':`<label class="f" for="${k}-e"><span>片付け日</span><output id="${k}-eo">${ds(eo(q))}</output><input type="range" id="${k}-e" min="${di(6,30)}" max="${di(9,30)}" value="${eo(q)}"><small>${q.c=='okra'?'長くても9月末まで':'8月末までが基本。長くても9月末まで'}</small></label>`}
  <label class="f" for="${k}-s"><span>株間</span><output id="${k}-so">${q.s}cm（${cnt(q)}株）</output><input type="range" id="${k}-s" min="${c.smin}" max="${c.smax}" step="5" value="${q.s}"><small>このモデルの基準 ${c.sp}cm${c.rows==2?'・2条植え':''}</small></label>`;
   if(c.graft)h+=`<div class="f"><span>苗の種類</span><div class="row"><button id="${k}-g0" aria-pressed="${!q.g}">ふつう ${par[q.c].seed}円</button><button id="${k}-g1" aria-pressed="${q.g}">接ぎ木 ${c.graft}円</button></div></div>`;
-  const P=S.plan.plots[S.sel],pv=k=='a'||!P.a?P.prev:C[P.a.c].fam,w=[];if(!inBest(c,q.d))w.push('目安の時期から外れています');if(pv==c.fam)w.push(`前と同じ${FAM[c.fam]}です（連作）`);
+  const P=S.plan.plots[S.sel],pv=k=='a'||!P.a?P.prev:C[P.a.c].fam,w=[];if(!inBest(q.c,q.d))w.push('目安の時期から外れています');if(pv==c.fam)w.push(`前と同じ${FAM[c.fam]}です（連作）`);
   if(w.length)h+=`<p class="warn">${w.join('。')}</p>`}return h+'</div>'}
 function pPlan(){pMap();const q=S.plan.plots[S.sel];
  $('ed').innerHTML=`<h3>区画 ${PN(S.sel)}</h3><label class="f" for="prev"><span>去年ここで作ったもの</span><select id="prev" style="grid-column:1/-1">${Object.entries({none:'なし・その他の科',nasu:'ナス科（トマト・じゃがいも・ピーマン・ナス）',aoi:'アオイ科（オクラ）',abura:'アブラナ科（キャベツ・ダイコンなど）'}).map(([k,v])=>`<option value="${k}" ${q.prev==k?'selected':''}>${v}</option>`).join('')}</select></label>${slot('a','1作目（春から夏）')}${q.a?slot('b','2作目（あとに植えるもの）'):''}<div class="box row"><button id="cpR">${S.sel<5?'A':'B'}畝の全部に同じ設定</button><button id="cpA">畑全体に同じ設定</button><button id="clr">畑を空にする</button><button id="smp">見本に戻す</button></div>`}
 function pCare(){const m=S.plan.mg,w=S.plan.wx,why={water:'自動かん水は資材費がかかるぶん、作業時間が減ります。',fert:'多すぎると葉ばかり茂り、病害虫も出やすくなります。',top:'ナスやピーマンは長く採るほど肥料が要ります。',pest:'見つけてからの手当ては「見回り」で1回ずつ選べます。',net:'アブラナ科の区画に張ります。アオムシやコナガなどの虫を減らせますが、病気は防げません。',mulch:'春の地温を上げ、乾燥・雑草・泥はねをおさえます。'};
- $('care').innerHTML=Object.keys(MG).map(k=>`<h3>${MG[k][0]}</h3><div class="row">${Object.entries(MG[k][1]).map(([v,t])=>`<button id="g-${k}-${v}" aria-pressed="${m[k]==v}">${t}</button>`).join('')}</div><p class="s">${why[k]}</p>`).join('')+`<div class="box"><h2>天候</h2><div class="row" style="margin-top:10px">${Object.entries(WX).map(([v,t])=>`<button id="w-${v}" aria-pressed="${w.type==v}">${t}</button>`).join('')}</div><p class="s">西条アメダスの平年値をもとに、毎日の天気をつくっています。病害虫の出方も天気で変わります。</p><button id="reseed">別の年の天気で試す（いま ${w.seed} 番）</button></div>`}
+ $('care').innerHTML=Object.keys(MG).map(k=>`<h3>${MG[k][0]}</h3><div class="row">${Object.entries(MG[k][1]).map(([v,t])=>`<button id="g-${k}-${v}" aria-pressed="${m[k]==v}">${t}</button>`).join('')}</div><p class="s">${why[k]}</p>`).join('')+`<div class="box"><h2>天候</h2><div class="row" style="margin-top:10px">${Object.entries(WX).map(([v,t])=>`<button id="w-${v}" aria-pressed="${w.type==v}" ${S.task?'disabled':''}>${t}</button>`).join('')}</div><p class="s">${esc(CL.n)}の平年値をもとに、毎日の天気をつくっています。病害虫の出方も天気で変わります。</p>${S.task?'<p class="s"><b>課題で決められた天気です。</b></p>':''}<button id="reseed" ${S.task?'disabled':''}>別の年の天気で試す（いま ${w.seed} 番）</button></div>`}
 function pLook(){const q=rec(),L=ill(q),P=S.plan,here=q?.o&&!q.dug;if(!L.some(x=>x[0]==pk))pk=L[0]?.[0]||null;
  const oth=R.ps.map((z,i)=>[i,ill(z.rec[S.day])]).filter(([i,a])=>i!=S.sel&&a.length);
  let h=`<h2>${ds(S.day)} 区画${PN(S.sel)}${here?`の${C[q.o.c].n}`:''}</h2>`;
@@ -407,7 +472,7 @@ const OFF={temp:'気温が理想なら',water:'水が理想なら',fert:'肥料�
 function pRes(){const u=K.filter(k=>R.by[k].n);if(!u.length){$('res').innerHTML='<p>まだ何も植えていません。「計画」で区画に作物を入れると、ここに収量と売上が出ます。</p>';return}
  const what=Object.keys(OFF).map(o=>({n:OFF[o],v:run(S.plan,{[o]:1},R.W,1).yen-R.yen})).sort((a,b)=>b.v-a.v),top=what.filter(x=>x.v>R.yen*.01);
  const st=years(S.plan,20).sort((a,b)=>a-b),lo=Math.min(st[0],R.profit),hi=Math.max(st[19],R.profit),px=v=>(v-lo)/(hi-lo||1)*100;
- $('res').innerHTML=`<p style="margin-top:12px">3月から翌2月までの利益（売上 − 経費）</p><div class="big">${yen(R.profit)}</div><p class="s">売上 ${yen(R.yen)}、経費 ${yen(R.ct)}、作業 約${Math.round(R.hrs)}時間（1時間あたり ${yen(R.profit/R.hrs)}）</p>
+ $('res').innerHTML=`<p style="margin-top:12px"><button id="prt">レポートを印刷・PDFにする</button></p><p>3月から翌2月までの利益（売上 − 経費）</p><div class="big">${yen(R.profit)}</div><p class="s">売上 ${yen(R.yen)}、経費 ${yen(R.ct)}、作業 約${Math.round(R.hrs)}時間（1時間あたり ${yen(R.profit/R.hrs)}）</p>
  <h3>作物ごとの収量</h3>${bars(u.map(k=>({n:C[k].n,v:R.by[k].kg,c:k=='daikon'||k=='cauli'?'#b9b48e':C[k].col})),kg)}<h3>作物ごとの売上</h3>${bars(u.map(k=>({n:C[k].n,v:R.by[k].yen,c:k=='daikon'||k=='cauli'?'#b9b48e':C[k].col})),yen)}
  <h3>何が足を引っぱった？</h3><p class="s">条件を1つだけ理想に変えて計算し直した、売上の増え方です。</p>${top.length?'<div class="wide">'+bars(top.map(x=>({...x,c:'var(--red)'})),v=>'+'+yen(v))+'</div>':'<p>大きな損失はありませんでした。</p>'}
  <h3>天気が違っても大丈夫？</h3><p class="s">同じ計画を「${WX[S.plan.wx.type]}」の20通りの天気で試した利益です。赤い線がいまの年です。</p><div id="dots">${st.map((v,i)=>`<i style="left:${px(v)}%;top:${8+(i%3)*14}px"></i>`).join('')}<s style="left:${px(R.profit)}%"></s></div><div class="row s" style="justify-content:space-between"><span>${yen(lo)}</span><span>まんなか ${yen((st[9]+st[10])/2)}</span><span>${yen(hi)}</span></div>
@@ -415,16 +480,45 @@ function pRes(){const u=K.filter(k=>R.by[k].n);if(!u.length){$('res').innerHTML=
  <h3>栽培日誌</h3><ul id="jr">${R.ev.map(e=>`<li><b>${ds(e.d)}</b><span${e.l==2?' style="color:var(--red)"':''}>${etx(e)}</span></li>`).join('')}</ul>`}
 const WS={},wsim=(t,i)=>WS[t+i]??=weather({type:t,seed:100+i}),years=(p,n)=>Array.from({length:n},(_,i)=>run(p,{},wsim(S.plan.wx.type,i+1),1).profit);
 const RK={now:'この年の利益',avg:'10年の平均',low:'いちばん悪い年'},WHY=['その作物を選んだ理由','植え付け日・片付け日・株間の理由','病害虫への手当ての理由'];
-function pCmp(){const P=S.plan,all=[{name:P.name||'いまの計画',plan:P,i:-1},...S.saved.map((x,i)=>({...x,i}))].map(x=>{const r=x.i<0?R:run({...x.plan,wx:P.wx},{},R.W,1),y=S.rank=='now'?null:years(x.plan,10),v=!y?r.profit:S.rank=='avg'?y.reduce((a,b)=>a+b)/10:Math.min(...y);return{...x,r,v}}).sort((a,b)=>b.v-a.v),mx=Math.max(1,...all.map(a=>a.v));
+function ranks(){const P=S.plan;return[{name:P.name||'いまの計画',plan:P,i:-1},...S.saved.map((x,i)=>({...x,i}))].map(x=>{const r=x.i<0?R:run({...x.plan,wx:P.wx},{},R.W,1),y=S.rank=='now'?null:years(x.plan,10),v=!y?r.profit:S.rank=='avg'?y.reduce((a,b)=>a+b)/10:Math.min(...y);return{...x,r,v,ov:over(r)}}).sort((a,b)=>!!a.ov.length-!!b.ov.length||b.v-a.v)}
+function csv(){const q=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v)&&!/^-?\d+(\.\d+)?$/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'},rows=[['順位','班',RK[S.rank]+'（円）','この年の利益（円）','売上（円）','経費（円）','作業時間','病害虫の正解','病害虫の出題','条件オーバー',...WHY]];
+ ranks().filter(a=>a.i>=0||a.plan.name).forEach((a,n)=>{const d=Object.values(a.plan.dx);rows.push([n+1,a.name,Math.round(a.v),Math.round(a.r.profit),Math.round(a.r.yen),Math.round(a.r.ct),a.r.hrs.toFixed(1),d.reduce((x,y)=>x+y,0),d.length,a.ov.join('・'),...a.plan.why])});
+ const u=URL.createObjectURL(new Blob(['\ufeff'+rows.map(x=>x.map(q).join(',')).join('\r\n')],{type:'text/csv'})),l=document.createElement('a');l.href=u;l.download='圃場_順位表.csv';l.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+function report(){const P=S.plan,u=K.filter(k=>R.by[k].n),y=years(P,10),loss=Object.keys(OFF).map(o=>[OFF[o],run(P,{[o]:1},R.W,1).yen-R.yen]).filter(x=>x[1]>R.yen*.01).sort((a,b)=>b[1]-a[1]),d=Object.values(P.dx),tb=(h,b)=>`<table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${b.map(x=>`<tr>${x.map(z=>`<td>${z}</td>`).join('')}</tr>`).join('')}</tbody></table>`,sl=q=>q?`${C[q.c].n}（${ds(q.d)}・${q.s}cm${q.g&&C[q.c].graft?'・接ぎ木':''}）`:'―';let im='';try{im=$('gl').toDataURL('image/jpeg',.85)}catch(e){}
+ $('report').innerHTML=`<h1>栽培計画レポート</h1><p><b>${esc(P.name||'班：　　　　　　　　')}</b>　氏名：　　　　　　　　　　　　　　${S.task?`<br>課題：${esc(S.task.t)}`:''}<br>${esc(CL.n)}・${WX[P.wx.type]}（${P.wx.seed}番の天気）</p>${im?`<img src="${im}" alt=""><small>${ds(S.day)}の畑</small>`:''}
+ <div class="k"><span>利益<b>${yen(R.profit)}</b></span><span>売上<b>${yen(R.yen)}</b></span><span>経費<b>${yen(R.ct)}</b></span><span>作業<b>約${Math.round(R.hrs)}時間</b></span><span>10年の平均利益<b>${yen(y.reduce((a,b)=>a+b)/10)}</b></span><span>病害虫の見分け<b>${d.reduce((a,b)=>a+b,0)}/${d.length}</b></span></div>
+ <section><h2>作付け計画</h2>${tb(['区画','1作目','2作目'],P.plots.map((q,i)=>[PN(i),sl(q.a),sl(q.b)]))}<p>${Object.keys(MG).map(k=>MG[k][0]+'：'+MG[k][1][P.mg[k]]).join('　')}</p></section>
+ <div class="two"><section><h2>作物ごとの結果</h2>${tb(['作物','収量','売上'],u.map(k=>[C[k].n,kg(R.by[k].kg),yen(R.by[k].yen)]))}</section><section><h2>足を引っぱったもの</h2>${loss.length?tb(['条件','売上の増え方'],loss.map(x=>[x[0],'+'+yen(x[1])])):'<p>大きな損失はありませんでした。</p>'}<h2>手当ての記録</h2><p>${group(P.acts).map(g=>`${ds(g.d)} ${known(g.k)?PE[g.k].n:'異変'}：${ACT[g.a][0]}`).join('\n')||'なし'}</p></section></div>
+ <section><h2>計画の理由</h2>${WHY.map((t,i)=>P.why[i]?`<p><b>${t}</b>\n${esc(P.why[i])}</p>`:`<div class="note">${t}</div>`).join('')}</section><section><h2>ふりかえり</h2><div class="note">予想とちがったこと・その原因</div><div class="note">来年の計画で変えること</div></section>`;
+ const im2=$('report').querySelector('img');(im2?im2.decode().catch(()=>{}):Promise.resolve()).then(()=>window.print())}
+function pCmp(){const P=S.plan,all=ranks(),mx=Math.max(1,...all.map(a=>a.v));
  const crop=p=>[...new Set(p.plots.flatMap(q=>[q.a,q.b]).filter(Boolean).map(q=>q.c))].map(icon).join('');
- $('cmp').innerHTML=`<p class="s">全部の計画を、いまの天気（${WX[P.wx.type]}・${P.wx.seed}番）にそろえて比べます。班で競うときは、先に全員がこの天気に合わせてください。</p><div class="row" style="margin:12px 0">${Object.entries(RK).map(([k,t])=>`<button id="r-${k}" aria-pressed="${S.rank==k}">${t}</button>`).join('')}</div>
- <ol id="rk">${all.map((a,n)=>{const d=Object.values(a.plan.dx);return`<li${a.i<0?' class="me"':''}><b class="no">${n+1}</b><div><div class="row" style="justify-content:space-between"><b>${esc(a.name)}${a.i<0&&P.name?'（いまの計画）':''}</b><b class="v">${yen(a.v)}</b></div><div class="mt"><u style="width:${clamp(a.v/mx*100,0,100)}%"></u></div><div class="cr">${crop(a.plan)}</div><small>売上 ${yen(a.r.yen)}、経費 ${yen(a.r.ct)}、作業 約${Math.round(a.r.hrs)}時間、病害虫の見分け ${d.reduce((x,y)=>x+y,0)}/${d.length}</small>${a.plan.why.some(Boolean)?`<details><summary>理由を読む</summary><dl>${WHY.map((t,i)=>a.plan.why[i]?`<dt>${t}</dt><dd>${esc(a.plan.why[i])}</dd>`:'').join('')}</dl></details>`:a.i<0?'':'<p class="warn">理由がまだ書かれていません</p>'}${a.i<0?'':`<div class="row" style="margin-top:6px"><button id="ld-${a.i}">この計画を開く</button><button id="rm-${a.i}">一覧から消す</button></div>`}</div></li>`}).join('')}</ol>
+ $('cmp').innerHTML=`<p class="s">全部の計画を、いまの天気（${WX[P.wx.type]}・${P.wx.seed}番）にそろえて比べます。${S.task?'':'授業では「先生」の課題リンクを配ると、全員の条件が自動でそろいます。'}</p><div class="row" style="margin:12px 0">${Object.entries(RK).map(([k,t])=>`<button id="r-${k}" aria-pressed="${S.rank==k}">${t}</button>`).join('')}</div>
+ <ol id="rk">${all.map((a,n)=>{const d=Object.values(a.plan.dx);return`<li${a.i<0?' class="me"':''}><b class="no">${n+1}</b><div><div class="row" style="justify-content:space-between"><b>${esc(a.name)}${a.i<0&&P.name?'（いまの計画）':''}</b><b class="v">${yen(a.v)}</b></div><div class="mt"><u style="width:${clamp(a.v/mx*100,0,100)}%"></u></div><div class="cr">${crop(a.plan)}</div><small>売上 ${yen(a.r.yen)}、経費 ${yen(a.r.ct)}、作業 約${Math.round(a.r.hrs)}時間、病害虫の見分け ${d.reduce((x,y)=>x+y,0)}/${d.length}</small>${a.ov.length?`<p class="warn">${a.ov.join('と')}が課題の上限をこえています</p>`:''}${S.task&&a.i>=0&&a.plan.task!=S.task.id?'<p class="s">この課題とは別の条件で作られた計画です</p>':''}${a.plan.why.some(Boolean)?`<details><summary>理由を読む</summary><dl>${WHY.map((t,i)=>a.plan.why[i]?`<dt>${t}</dt><dd>${esc(a.plan.why[i])}</dd>`:'').join('')}</dl></details>`:a.i<0?'':'<p class="warn">理由がまだ書かれていません</p>'}${a.i<0?'':`<div class="row" style="margin-top:6px"><button id="ld-${a.i}">この計画を開く</button><button id="rm-${a.i}">一覧から消す</button></div>`}</div></li>`}).join('')}</ol>${S.saved.length?`<div class="row">${pro()?'<button id="csv">順位表をCSVで保存</button>':''}<button id="rmall">一覧を空にする</button></div>`:''}
+ ${S.task?'':'<div class="box"><h2>課題を受け取る</h2><label class="f" for="tin"><span>先生からの課題リンク</span><input type="text" id="tin" placeholder="https://…#k=…"></label><button id="topen" style="margin-top:8px">課題を開く</button><p id="tm" class="s" role="status"></p></div>'}
  <div class="box"><h2>自分たちの計画を出す</h2><label class="f" for="pn"><span>班の名前</span><input type="text" id="pn" maxlength="24" placeholder="例：1班" value="${esc(P.name)}"></label>${WHY.map((t,i)=>`<label class="f" for="y-${i}"><span>${t}</span><textarea id="y-${i}" rows="3" maxlength="400" placeholder="${['例：夏にナス科を作ったので、秋は科を変えてハクサイにした','例：ハクサイを9/10にしたのは、早いと軟腐病が心配だから','例：アオムシは早めに手で取り、薬の費用をおさえた'][i]}">${esc(P.why[i])}</textarea></label>`).join('')}<div class="row" style="margin-top:12px"><button id="mk" class="go">提出コードをコピー</button><button id="keep">一覧に残す</button></div><textarea id="mc" rows="2" readonly hidden aria-label="提出コード"></textarea><p id="cm" class="s" role="status"></p></div>
  <div class="box"><h2>集まったコードを並べる</h2><p class="s">先生用です。各班のコードをまとめて貼り付けると、順位表に並びます。</p><textarea id="code" rows="3" aria-label="集まった提出コード"></textarea><button id="rd" style="margin-top:6px">順位表に加える</button><p id="cr" class="s" role="status"></p></div>
- <div class="box"><h2>実際の収量と答え合わせ</h2><p class="s">実習で採れた量（kg）を入れると、予測との差が出ます。</p><table><thead><tr><th>作物</th><th>予測</th><th>実際</th><th>差</th></tr></thead><tbody>${K.filter(k=>R.by[k].n).map(k=>{const a=S.act[k],v=R.by[k].kg;return`<tr><td>${C[k].n}</td><td>${v.toFixed(1)}</td><td><input type="number" id="ac-${k}" min="0" step="0.1" value="${a??''}" aria-label="${C[k].n}の実際の収量"></td><td>${a!=null&&v>0?(a>=v?'+':'−')+Math.abs((a/v-1)*100).toFixed(0)+'%':'–'}</td></tr>`}).join('')}</tbody></table><button id="fit" style="margin-top:10px">実際の値に合わせてモデルを補正</button></div>`}
-function pSet(){$('set').innerHTML=`<p class="s">収量と値段は学習用の目安です。地元の値や実習の結果に書きかえて使ってください。</p><table><thead><tr><th>作物</th><th>収量<br>t/10a</th><th>値段<br>円/kg</th><th>苗・種<br>円/株</th></tr></thead><tbody>${K.map(k=>`<tr><td>${C[k].n}</td>${['y','price','seed'].map(q=>`<td><input type="number" id="n-${k}-${q}" min="0.1" step="${q=='y'?.1:5}" value="${+par[k][q].toFixed(2)}" aria-label="${C[k].n} ${q}"></td>`).join('')}</tr>`).join('')}</tbody></table><button id="rst" style="margin-top:10px">最初の数値に戻す</button>
+ <div class="box"><h2>実際の収量と答え合わせ</h2><p class="s">実習で採れた量（kg）を入れると、予測との差が出ます。</p><table><thead><tr><th>作物</th><th>予測</th><th>実際</th><th>差</th></tr></thead><tbody>${K.filter(k=>R.by[k].n).map(k=>{const a=S.act[k],v=R.by[k].kg;return`<tr><td>${C[k].n}</td><td>${v.toFixed(1)}</td><td><input type="number" id="ac-${k}" min="0" step="0.1" value="${a??''}" aria-label="${C[k].n}の実際の収量"></td><td>${a!=null&&v>0?(a>=v?'+':'−')+Math.abs((a/v-1)*100).toFixed(0)+'%':'–'}</td></tr>`}).join('')}</tbody></table><button id="fit" style="margin-top:10px" ${S.task?'disabled':''}>実際の値に合わせてモデルを補正</button></div>`}
+let clD=null;
+function pTeach(){const d=S.draft,k=S.task,sel=(id,o,v)=>`<select id="${id}" style="grid-column:1/-1">${Object.entries(o).map(([a,b])=>`<option value="${a}" ${v==a?'selected':''}>${b}</option>`).join('')}</select>`;
+ clD??={n:CL===BASE?'':CL.n,v:CLK.map(q=>CL===BASE?Array(12).fill(''):[...CL[q]])};
+ return gate('課題を配る',k?`<p>いま課題「${esc(k.t)}」を開いています。集めたコードは「競う」でこの条件のまま比べられます。新しい課題を作るときは、上の「課題の内容」から課題を終えてください。</p>`:`<p class="s">リンクを開いた生徒の画面が、同じ天気・値段・条件にそろいます。Google ClassroomやTeamsに貼って配ってください。</p>
+ <label class="f" for="tf-t"><span>課題の名前</span><input type="text" id="tf-t" maxlength="40" placeholder="例：秋作までつなぐ計画を立てよう" value="${esc(d.t||'')}"></label>
+ <label class="f" for="tf-m"><span>生徒への説明</span><textarea id="tf-m" rows="3" maxlength="400" placeholder="例：連作をさけて利益3万円をめざす。終わったら提出コードを出すこと。">${esc(d.m||'')}</textarea></label>
+ <label class="f" for="tf-ct"><span>経費の上限（円・空欄なら無し）</span><input type="number" id="tf-ct" min="0" step="500" style="grid-column:1/-1" value="${esc(d.ct||'')}"></label>
+ <label class="f" for="tf-hr"><span>作業時間の上限（時間・空欄なら無し）</span><input type="number" id="tf-hr" min="0" step="1" style="grid-column:1/-1" value="${esc(d.hr||'')}"></label>
+ <label class="f" for="tf-st"><span>はじめの畑</span>${sel('tf-st',{sample:'見本の計画',empty:'何も植えていない畑',plan:'いま開いている計画'},d.st||'sample')}</label>
+ <label class="f" for="tf-rk"><span>順位の決め方</span>${sel('tf-rk',RK,d.rk||'now')}</label>
+ <p class="s">天気は「管理」で選んだ <b>${WX[S.plan.wx.type]}（${S.plan.wx.seed}番）</b>、気候は <b>${esc(CL.n)}</b> です。</p>
+ <div class="row"><button id="tmk" class="go">課題リンクをコピー</button><button id="ttry">この端末で開く</button></div><textarea id="tl" rows="2" readonly hidden aria-label="課題リンク" style="margin-top:8px;font-size:13px"></textarea><p id="ts" class="s" role="status"></p>`)
+ +gate('地域の気候',`<p>いまは <b>${esc(CL.n)}</b> の平年値で計算しています。</p>${k?'<p class="s">課題を開いているあいだは変えられません。</p>':`<details><summary>地元の平年値を入れる</summary><p class="s">気象庁「過去の気象データ検索」で地点を選び、「平年値（年・月ごとの値）」の1〜12月を入れます。表計算ソフトからコピーして、左上のマスに貼り付けると、まとめて入ります。</p>
+ <label class="f" for="cl-n"><span>地点の名前</span><input type="text" id="cl-n" maxlength="20" value="${esc(clD.n)}"></label>
+ <table id="clt" style="margin-top:8px"><thead><tr><th>月</th>${CLN.map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>${Array.from({length:12},(_,m)=>`<tr><td>${m+1}</td>${CLK.map((q,c)=>`<td><input type="text" inputmode="decimal" id="cl-${c}-${m}" value="${esc(clD.v[c][m])}" aria-label="${m+1}月の${CLN[c].replace('<br>','')}"></td>`).join('')}</tr>`).join('')}</tbody></table>
+ <button id="cluse" class="go" style="margin-top:10px">この気候を使う</button></details>${CL===BASE?'':'<button id="clrst" style="margin-top:8px">西条の気候に戻す</button>'}<p id="cls" class="s" role="status"></p><p class="s">植え付けの目安も、気温に合わせてずらします。雪や霜の細かな影響は計算に入っていないので、寒さのきびしい地域や沖縄では目安としてお使いください。</p>`}`)
+ +(gated?`<div class="box"><h3 style="margin-top:0">先生パス</h3>${pass?`<p>${esc(pass.n)} さま　${esc(pass.x)} まで有効です。</p><button id="pdel">この端末から外す</button>`:'<label class="f" for="pin"><span>パスコード</span><input type="text" id="pin" placeholder="HP1.…"></label><button id="padd" style="margin-top:8px">登録する</button><p id="pm" class="s" role="status"></p>'}</div>`:'')}
+function pSet(){$('set').innerHTML=pTeach()+`<div class="box"><h3 style="margin-top:0">作物の数値</h3></div><p class="s">収量と値段は学習用の目安です。地元の値や実習の結果に書きかえて使ってください。</p><table><thead><tr><th>作物</th><th>収量<br>t/10a</th><th>値段<br>円/kg</th><th>苗・種<br>円/株</th></tr></thead><tbody>${K.map(k=>`<tr><td>${C[k].n}</td>${['y','price','seed'].map(q=>`<td><input type="number" id="n-${k}-${q}" min="0.1" step="${q=='y'?.1:5}" ${S.task?'disabled':''} value="${+par[k][q].toFixed(2)}" aria-label="${C[k].n} ${q}"></td>`).join('')}</tr>`).join('')}</tbody></table><button id="rst" style="margin-top:10px" ${S.task?'disabled':''}>最初の数値に戻す</button>
  <div class="box"><h3 style="margin-top:0">このモデルの考え方</h3><p>作物は1日ごとに、気温・水・肥料・日照・健康さをかけ合わせて育ちます。見回りをした標準的な年に、上の表の収量になるよう調整しています。</p><p>病害虫は、種類ごとの好きな気温と、雨の多さで毎日広がり方が変わります。</p>
- <p><b>資料にもとづくもの</b><br>気温・雨・日照は西条アメダスの平年値（1991〜2020年）。夏野菜の適温は滋賀県の資料。収量の目安はナス7tが埼玉県、オクラ3tが徳島県、キャベツ5tが宮城県。秋野菜の時期は鹿児島県・佐賀県の作型、病害虫の出方は愛知県・千葉県・福岡県などの防除資料を参考にしました。</p>
+ <p><b>資料にもとづくもの</b><br>最初の気温・雨・日照は西条アメダスの平年値（1991〜2020年）。夏野菜の適温は滋賀県の資料。収量の目安はナス7tが埼玉県、オクラ3tが徳島県、キャベツ5tが宮城県。秋野菜の時期は鹿児島県・佐賀県の作型、病害虫の出方は愛知県・千葉県・福岡県などの防除資料を参考にしました。</p>
  <p><b>栽培時期</b><br>トマト・ナス・ピーマンは4月に定植し、8月末に片付けて秋野菜につなぐのを基本にしています。</p>
  <p><b>学習用に仮に置いた数値</b><br>そのほかの収量、値段と月ごとの上下、苗や資材の費用、作業時間、病害虫が広がる速さと被害の重さ、薬剤や手取りの効き目、連作で減る割合。</p><p>葉と虫の絵は、特徴が分かるように描いたものです。実際の農薬は、作物ごとの登録とラベルを必ず確認してください。</p></div>`}
 // ===== 操作 =====
@@ -432,38 +526,52 @@ const enc=o=>{const b=new TextEncoder().encode(JSON.stringify(o));let s='';b.for
 $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.id,p=id.split('-'),q=S.plan.plots[S.sel];
  if(p[0]=='t'){S.tab=p[1];if(p[1]=='look')S.view='leaf';save();panel();show();if(innerWidth>=900)$('panel').scrollTop=0;return}if(p[0]=='m'){S.sel=+p[1];save();panel();show();$(id)?.focus({preventScroll:true});return}
  if(id=='undo'){S.plan=hist.pop();upd();return}
+ if(id=='steps')return help();if(id=='prt')return report();if(id=='csv')return pro()&&csv();
+ if(id=='tkend'){if(confirm('課題を終えて、自分の設定に戻しますか？ いまの計画はそのまま残ります。'))endTask();return}
+ if(id=='rmall'){if(confirm(`一覧の${S.saved.length}件をすべて消しますか？ 元に戻せません。`)){S.saved=[];upd()}return}
+ if(id=='topen'){const k=readTask($('tin').value);if(k)askTask(k);else $('tm').textContent='課題リンクを読み取れませんでした。最初から最後まで貼り付けてください。';return}
+ if(id=='tmk'){if(!pro())return;const u=makeTask(),t=$('tl');t.hidden=false;t.value=u;t.select();copy(u,'ts','課題リンクをコピーしました。生徒に配ってください。','上のリンクを選んでコピーしてください。');return}
+ if(id=='ttry'){if(pro())askTask(readTask(makeTask()));return}
+ if(id=='cluse'){if(!pro())return;const c=fixCl(Object.fromEntries([['n',clD.n],...CLK.map((q,i)=>[q,clD.v[i].map(v=>num(v))])]));if(!c){$('cls').textContent='読み取れない値があります。空欄がないか、最低・平均・最高気温の列が入れかわっていないか確かめてください。';return}setCl(c);upd();$('cls').textContent=`${c.n}の気候に切りかえました。「計画」の「見本に戻す」で、この土地の時期に合わせた見本が入ります。`;return}
+ if(id=='clrst'){setCl(null);clD=null;upd();return}
+ if(id=='pdel'){pass=null;try{localStorage.removeItem('hojo-pass')}catch(e){}panel();return}
+ if(id=='padd'){const t=$('pin').value.trim();checkPass(t).then(o=>{if(o&&!o.old){pass=o;try{localStorage.setItem('hojo-pass',t)}catch(e){}panel()}else $('pm').textContent=o?'このパスは期限が切れています。':'パスコードを確かめられませんでした。最初から最後まで貼り付けてください。'});return}
  if(p[0]=='k'){pk=p[1];look();return}if(p[0]=='o'){S.sel=+p[1];pk=null;look();return}if(p[0]=='u'){S.auto=p[1];save();panel()}
  else if(p[0]=='q'){flash=[pk,p[1]==pk];change(P=>P.dx[pk]=p[1]==pk?1:0)}
  else if(p[0]=='x'){const l=same(pk);change(P=>l.forEach(i=>{if(!P.acts.some(a=>a.i==i&&a.d==S.day&&a.k==pk&&a.a==p[1]))P.acts.push({i,d:S.day,k:pk,a:p[1]})}))}
  else if(p[0]=='z')change(P=>P.acts=P.acts.filter(a=>!(a.d==p[1]&&a.k==p[2]&&a.a==p[3])));else if(id=='dx0'){flash=null;change(P=>P.dx={})}
  else if(p[0]=='r'&&RK[p[1]]){S.rank=p[1];panel()}
- else if(p[1]=='c'){change(P=>{const x=P.plots[S.sel];if(p[2]=='none'){x[p[0]]=null;if(p[0]=='a'){x.a=x.b;x.b=null}}else{const c=C[p[2]];let d=c.ref;if(p[0]=='b'){const f=R.ps[S.sel].pls[0],e=f?.end??di(7,1);d=clamp(Math.max(c.ref2||c.ref,Math.min(e,di(9,1))+5),0,di(11,15))}x[p[0]]=pl(p[2],d)}})}
+ else if(p[1]=='c'){change(P=>{const x=P.plots[S.sel];if(p[2]=='none'){x[p[0]]=null;if(p[0]=='a'){x.a=x.b;x.b=null}}else{const c=C[p[2]];let d=shift(c.ref);if(p[0]=='b'){const f=R.ps[S.sel].pls[0],e=f?.end??di(7,1);d=clamp(Math.max(shift(c.ref2||c.ref),Math.min(e,di(9,1))+5),0,di(11,15))}x[p[0]]=pl(p[2],d)}})}
  else if(id.endsWith('-g0')||id.endsWith('-g1'))change(P=>P.plots[S.sel][p[0]].g=p[1]=='g1');
  else if(id=='cpR'||id=='cpA')change(P=>{for(let i=0;i<10;i++)if(id=='cpA'||(i/5|0)==(S.sel/5|0)){P.plots[i].a=J(q.a);P.plots[i].b=J(q.b)}});
  else if(id=='clr')change(P=>{P.plots.forEach(x=>{x.a=x.b=null});P.acts=[]});else if(id=='smp')change(P=>{S.plan={...sample(),name:P.name,why:P.why,dx:P.dx}});
  else if(p[0]=='g')change(P=>P.mg[p[1]]=p[2]);else if(p[0]=='w')change(P=>P.wx.type=p[1]);else if(id=='reseed')change(P=>P.wx.seed=P.wx.seed%99+1);
  else if(id=='keep'){S.saved.push({name:S.plan.name||'計画'+(S.saved.length+1),plan:J(S.plan)});upd();$('cm').textContent='一覧に残しました。'}
- else if(p[0]=='ld')change(()=>{S.plan=J(S.saved[p[1]].plan)});else if(p[0]=='rm'){S.saved.splice(p[1],1);upd()}
- else if(id=='mk'){const c=enc(S.plan),t=$('mc');t.hidden=false;t.value=c;t.select();const ok=()=>$('cm').textContent='コピーしました。Teamsなどに貼り付けて出してください。',ng=()=>$('cm').textContent='上のコードを選んでコピーしてください。';try{navigator.clipboard.writeText(c).then(ok,ng)}catch(e){ng()}}
- else if(id=='rd'){const m=$('code').value.match(/HOJO[12]:[A-Za-z0-9+/=]+/g)||[],g=m.map(dec).filter(Boolean);g.forEach((x,i)=>S.saved.push({name:x.name||'計画'+(S.saved.length+1),plan:x}));if(g.length)upd();$('cr').textContent=g.length?`${g.length}件を加えました。${m.length>g.length?`${m.length-g.length}件は読み取れませんでした。`:''}`:'読み取れるコードがありませんでした。コードの最初から最後まで貼り付けてください。'}
+ else if(p[0]=='ld')change(()=>{S.plan=J(S.saved[p[1]].plan)});else if(p[0]=='rm'){if(confirm(`「${S.saved[p[1]].name}」を一覧から消しますか？`)){S.saved.splice(p[1],1);upd()}}
+ else if(id=='mk'){const c=enc(S.plan),t=$('mc');t.hidden=false;t.value=c;t.select();copy(c,'cm','コピーしました。Teamsなどに貼り付けて出してください。','上のコードを選んでコピーしてください。')}
+ else if(id=='rd'){const m=$('code').value.match(/HOJO[12]:[A-Za-z0-9+/=]+/g)||[],g=m.map(dec).filter(Boolean);old=new Set(S.saved.map(x=>JSON.stringify(x.plan))),add=g.filter(x=>{const t=JSON.stringify(x);return!old.has(t)&&old.add(t)});add.forEach(x=>S.saved.push({name:x.name||'計画'+(S.saved.length+1),plan:x}));if(add.length)upd();$('cr').textContent=g.length?`${add.length}件を加えました。${g.length>add.length?`${g.length-add.length}件は同じ内容がすでにあります。`:''}${m.length>g.length?`${m.length-g.length}件は読み取れませんでした。`:''}`:'読み取れるコードがありませんでした。コードの最初から最後まで貼り付けてください。'}
  else if(id=='fit'){K.forEach(k=>{const a=S.act[k],v=R.by[k].kg;if(a>0&&v>.1)par[k].y=clamp(par[k].y*a/v,.05,60)});upd()}
  else if(id=='rst'){K.forEach(k=>par[k]={y:C[k].y,price:C[k].price,seed:C[k].seed});upd()}
  $(id)?.focus({preventScroll:true})});
-let drag=0;$('panel').addEventListener('input',e=>{const t=e.target,[a,b]=t.id.split('-');if(t.id=='pn'){S.plan.name=t.value.slice(0,24);save()}else if(a=='y'){S.plan.why[+b]=t.value.slice(0,400);save()}else if((a=='a'||a=='b')&&(b=='d'||b=='s'||b=='e')){if(!drag){hist.push(J(S.plan));drag=1}const q=S.plan.plots[S.sel][a];q[b]=+t.value;$(a+'-do').textContent=ds(q.d);if($(a+'-eo'))$(a+'-eo').textContent=ds(eo(q));$(a+'-so').textContent=q.s+'cm（'+cnt(q)+'株）';R=run(S.plan);show()}});
+const copy=(t,to,ok,ng)=>{const say=m=>{if($(to))$(to).textContent=m};try{navigator.clipboard.writeText(t).then(()=>say(ok),()=>say(ng))}catch(e){say(ng)}};
+const num=v=>{const t=String(v).normalize('NFKC').replace(/[−–―]/g,'-').replace(/[^\d.\-]/g,'');return t===''?NaN:+t};
+$('panel').addEventListener('paste',e=>{const m=e.target.id.match(/^cl-(\d)-(\d+)$/);if(!m)return;const g=e.clipboardData.getData('text').replace(/[\r\n]+$/,'').split(/\r?\n/).map(l=>l.trim().split(/[\t ,]+/));if(g.length==1&&g[0].length==1)return;e.preventDefault();
+ const one=g.length==1&&g[0].length>5;g.forEach((l,a)=>l.forEach((v,b)=>{const c=+m[1]+(one?0:b),r=+m[2]+(one?b:a);if(c<5&&r<12){clD.v[c][r]=v;$(`cl-${c}-${r}`).value=v}}))});
+let drag=0;$('panel').addEventListener('input',e=>{const t=e.target,[a,b]=t.id.split('-');if(t.id=='pn'){S.plan.name=t.value.slice(0,24);save()}else if(a=='tf'){S.draft[b]=t.value.slice(0,400);save()}else if(a=='cl'){if(b=='n')clD.n=t.value;else clD.v[+b][+t.id.split('-')[2]]=t.value}else if(a=='y'){S.plan.why[+b]=t.value.slice(0,400);save()}else if((a=='a'||a=='b')&&(b=='d'||b=='s'||b=='e')){if(!drag){hist.push(J(S.plan));drag=1}const q=S.plan.plots[S.sel][a];q[b]=+t.value;$(a+'-do').textContent=ds(q.d);if($(a+'-eo'))$(a+'-eo').textContent=ds(eo(q));$(a+'-so').textContent=q.s+'cm（'+cnt(q)+'株）';R=run(S.plan);show()}});
 $('panel').addEventListener('change',e=>{const id=e.target.id,p=id.split('-');if((p[0]=='a'||p[0]=='b')&&['d','s','e'].includes(p[1])){drag=0;upd();$(id)?.focus({preventScroll:true})}else if(id=='prev')change(P=>P.plots[S.sel].prev=e.target.value);else if(p[0]=='ac'){if(e.target.value==='')delete S.act[p[1]];else S.act[p[1]]=Math.max(0,+e.target.value);upd()}else if(p[0]=='n'){const v=+e.target.value;if(v>0)par[p[1]][p[2]]=v;upd()}});
 function look(){S.tab='look';S.view='leaf';if(pk)S.side=['aphid','mite'].includes(pk)||pk=='powder'&&rec()?.o?.c=='pepper'?1:0;save();panel();show()}
 $('months').innerHTML=[3,4,5,6,7,8,9,10,11,12,1,2].map(m=>`<span style="--n:${ML[m-1]}">${m}月</span>`).join('');
 $('day').oninput=e=>{S.day=+e.target.value;pk=null;show()};$('day').onchange=()=>{save();if(S.tab=='look')panel()};
 const setPlay=v=>{playing=v;$('play').textContent=v?'止める':'再生';if(v){if(S.day>=DAYS-1)S.day=0;if(S.view=='leaf')S.view='all'}save();show()};
 $('play').onclick=()=>setPlay(!playing);$('speed').onclick=()=>{spd=spd==1?3:spd==3?.4:1;$('speed').textContent='はやさ ×'+spd};
-const step=n=>{const from=S.day,to=Math.min(DAYS-1,from+n);if(S.auto!='off'){const e=R.ev.find(e=>e.k&&e.d>from&&e.d<=to&&(S.auto=='all'||!known(e.k)));if(e){S.day=e.d;S.sel=e.p[0];pk=e.k;flash=null;playing=false;$('play').textContent='再生';look();return}}S.day=to;show();if(to>=DAYS-1){setPlay(false);S.tab='res';save();panel()}};
+const step=n=>{const from=S.day,to=Math.min(DAYS-1,from+n);if(S.auto!='off'){const e=R.ev.find(e=>e.k&&e.d>from&&e.d<=to&&(S.auto=='all'||!known(e.k)));if(e){S.day=e.d;S.sel=e.p[0];pk=e.k;flash=null;playing=false;$('play').textContent='再生';look();return}}S.day=to;show();if(to>=DAYS-1){steps();setPlay(false);S.tab='res';save();panel()}};
 const VW={all:'畑ぜんたい',plot:'区画',leaf:'葉を見る'};
-$('cams').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='side')S.side^=1;else S.view=b.id.slice(4);save();show()};
+$('cams').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='help')return help();if(b.id=='side')S.side^=1;else S.view=b.id.slice(4);save();show()};
 function show(){const d=S.day,x=R.W[d];$('day').value=d;const[a,b]=md(d);$('date').textContent=a+'月'+b+'日';
  $('wx').textContent=(x.typh?'台風':x.rain>1?`雨 ${x.rain.toFixed(0)}mm`:x.sun>4?'晴れ':'くもり')+`　${x.t.toFixed(0)}℃`;
  $('sum').innerHTML=`<span>収穫<b>${kg(K.reduce((s,k)=>s+R.by[k].d[d],0))}</b></span><span>売上<b>${yen(R.cum[d])}</b></span><span>経費<b>${yen(R.ct)}</b></span>`;
  const lf=S.view=='leaf',q=rec(),L=ill(q),k=L.some(x=>x[0]==pk)?pk:L[0]?.[0];
- $('cams').innerHTML=(lf&&q?.o&&!q.dug?`<button id="side">${S.side?'表を見る':'うらを見る'}</button>`:'')+Object.keys(VW).map(v=>`<button id="cam-${v}" aria-pressed="${S.view==v}">${VW[v]}</button>`).join('');
+ $('cams').innerHTML=(lf&&q?.o&&!q.dug?`<button id="side">${S.side?'表を見る':'うらを見る'}</button>`:'')+Object.keys(VW).map(v=>`<button id="cam-${v}" aria-pressed="${S.view==v}">${VW[v]}</button>`).join('')+'<button id="help">使い方</button>';$('sub').textContent='2m × 10m の畑・'+CL.n;
  $('log').innerHTML=lf?q?.o&&!q.dug?`<b>${PN(S.sel)} ${C[q.o.c].n}</b> 葉の${S.side?'うら':'表'}${k?known(k)?`<div>虫めがね：${PE[k].lens}<br>${PE[k].size}</div>`:'<div style="color:#a8240f">異変があります</div>':''}`:`<b>${PN(S.sel)}</b> 何も植わっていません`:R.ev.filter(e=>e.d<=d&&e.d>d-14).slice(-2).map(e=>`<div${e.l==2?' style="color:#a8240f"':''}>${ds(e.d)} ${etx(e)}</div>`).join('');
  $('marks').innerHTML=R.ev.filter(e=>e.k).map(e=>`<i style="left:${e.d/(DAYS-1)*100}%"></i>`).join('');V.draw()}
 
@@ -501,6 +609,9 @@ const V=(()=>{const cv=$('gl'),x=cv.getContext('2d');let w=1,h=1,dp=1,need=0,on=
  cv.onclick=e=>{const b=cv.getBoundingClientRect(),X=e.clientX-b.left,Y=e.clientY-b.top;if(S.view=='leaf')return;const p=[...plots].reverse().find(q=>X>=q[1]&&X<q[1]+q[3]&&Y>=q[2]&&Y<q[2]+q[4]);if(!p)return;pk=null;if(S.view=='plot'){look();return}if(S.sel==p[0])S.view='plot';S.sel=p[0];save();panel();show()};
  return{draw(){need=1;kick()}}})();
 // ===== 起動 =====
-{calibrate();let o;try{o=JSON.parse(localStorage.getItem('hojo1'))}catch(e){}load(o);const h=window.claude?.hot,start=d=>{if(d&&d.plan)load(d);R=run(S.plan);panel();show()};h?.snapshot?.(()=>({...S,par}));h?.ready?h.ready(start):start(h?.data);document.fonts?.ready.then(()=>V.draw())}
+{calibrate();let o;try{o=JSON.parse(localStorage.getItem('hojo1'))}catch(e){}load(o);const h=window.claude?.hot,start=d=>{if(d&&d.plan)load(d);R=run(S.plan);panel();show()};h?.snapshot?.(()=>({...S,par}));h?.ready?h.ready(start):start(h?.data);document.fonts?.ready.then(()=>V.draw());
+ if(!hashTask()&&!S.seen&&!o)help();addEventListener('hashchange',hashTask);
+ if(gated&&passTxt())checkPass(passTxt()).then(p=>{pass=p&&!p.old?p:null;panel()});
+ if('serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
 
 </script></body></html>
